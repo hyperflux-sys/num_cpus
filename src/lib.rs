@@ -432,6 +432,11 @@ fn get_num_cpus() -> usize {
     unsafe { hermit_abi::get_processor_count() }
 }
 
+#[cfg(target_os = "fluxos")]
+fn get_num_cpus() -> usize {
+    std::thread::available_parallelism().map_or(1, |count| count.get())
+}
+
 #[cfg(not(any(
     target_os = "macos",
     target_os = "ios",
@@ -447,6 +452,7 @@ fn get_num_cpus() -> usize {
     target_os = "netbsd",
     target_os = "haiku",
     target_os = "hermit",
+    target_os = "fluxos",
     windows,
 )))]
 fn get_num_cpus() -> usize {
